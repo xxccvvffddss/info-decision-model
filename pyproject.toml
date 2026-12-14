@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "info-decision-model"
+version = "0.1.0"
+description = "信息输入—输出决策模型：信息量与决策准确性的闭合方程与定理集"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["numpy>=1.20"]
+
+[tool.setuptools]
+packages = ["info_decision_model"]
