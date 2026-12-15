@@ -15,13 +15,14 @@ from visualize import new_canvas, text_c, text_l
 from visualize import C_INK, C_GRAY, C_ACCENT, C_ORANGE, C_RED, C_GREEN
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "charts")
-os.makedirs(OUT, exist_ok=True)
 
+# 模块级常量（供自查电池耦合断言使用；修改锚点/外推参数会触发断言失败）
 A_START = 0.758   # Liu et al. 2023 Table 6: 首位
 A_MID = 0.538     # 第 10 位
 A_END = 0.632     # 末位
 A_CLOSED = 0.561  # 闭卷基线
+NC = 8.44         # r_min(N) 定标常数（K tokens）
+HILL = 1.2        # Hill 指数（假定值，无实证依据）
 
 
 def r_profile(u, r_min, w_end):
@@ -64,6 +65,8 @@ def panel(d, title, rect, xs, series, xlabel, ylabel, marks=None):
 
 
 def main():
+    OUT = os.path.join(HERE, "charts")
+    os.makedirs(OUT, exist_ok=True)
     r_min = A_MID / A_START
     w_end = (A_END - A_MID) / (A_START - A_MID)
     print("r_min=%.4f  w_end=%.4f" % (r_min, w_end))
@@ -80,8 +83,7 @@ def main():
                  (0.5, A_MID, C_RED, "中间 53.8%"),
                  (1.0, A_END, C_ORANGE, "末位 63.2%")])
     N = np.linspace(1, 40, 300)
-    Nc = 8.44   # 由 r_min(4K)=0.7098 定标
-    r_min_N = 1 / (1 + (N / Nc) ** 1.2)
+    r_min_N = 1 / (1 + (N / NC) ** HILL)
     A_mid_N = A_START * r_min_N
     panel(d, "预测：中间位置准确率随上下文长度衰减", (80, 400, 960, 640), N,
           [(A_mid_N, C_ORANGE, "A_mid(N) = 0.758/(1+(N/8.44K)^1.2)")],

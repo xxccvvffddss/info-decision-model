@@ -75,11 +75,11 @@ print(out['A'], out['c_pct'], out['d_pct'])   # 0.516… 11.2 18.2
 ```
 info-decision-model/
 ├── info_decision_model/       # 模型包（model.py：闭合方程 + 三种遗忘模式 + x 增长模式）
-├── tests/test_model.py        # 17 项回归与定理断言（unittest，仅依赖 numpy）
+├── tests/test_model.py        # 19 项回归与定理断言（unittest，仅依赖 numpy）
 ├── docs/                      # 定理集与校准报告（含前提总表与局限）
 ├── examples/
 │   ├── demo.py                # 基线 + GO/NO-GO 示例
-│   └── calibrate_graf_antoni.py  # P1-5 校准脚本（可复现）
+│   ├── calibrate_graf_antoni.py  # P1-5 校准脚本（可复现）
 │   ├── e5_llm_ucurve.py       # E5 机器同构律（自带 visualize.py 绘图）
 │   └── visualize.py           # 绘图工具（供 e5 示例使用）
 ├── .github/workflows/ci.yml   # CI：Python 3.9–3.12 自动跑全部测试
