@@ -227,23 +227,39 @@ class TestCalibrationReproducibility(unittest.TestCase):
 
 
 class TestE5(unittest.TestCase):
-    """E5 机器同构律（v2 锚点：Liu et al. 2023 原文 Table 6）。"""
+    """E5 机器同构律（v2 锚点）——与 examples/e5_llm_ucurve.py 常量耦合（visualize 打桩，无需 PIL）。"""
 
-    def test_litm_anchors(self):
-        r_min = 0.538 / 0.758
-        self.assertAlmostEqual(r_min, 0.7098, places=4)
-        A_mid_32K = 0.758 / (1 + (32 / 8.44) ** 1.2)
-        self.assertAlmostEqual(A_mid_32K, 0.127, places=3)
+    @classmethod
+    def setUpClass(cls):
+        import types
+        ex_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'examples')
+        sys.path.insert(0, ex_dir)
+        viz = types.ModuleType('visualize')
+        for name in ['new_canvas', 'text_c', 'text_l', 'C_INK', 'C_GRAY', 'C_ACCENT',
+                     'C_ORANGE', 'C_RED', 'C_GREEN']:
+            setattr(viz, name, None)
+        sys.modules['visualize'] = viz
+        import e5_llm_ucurve as e5m
+        cls.e5m = e5m
+
+    def test_anchors_from_implementation(self):
+        e5m = self.e5m
+        self.assertAlmostEqual(e5m.A_MID / e5m.A_START, 0.7098, places=4)
+        self.assertAlmostEqual(e5m.A_START / (1 + (32 / e5m.NC) ** e5m.HILL), 0.127, places=3)
+        self.assertAlmostEqual((e5m.A_END - e5m.A_MID) / (e5m.A_START - e5m.A_MID), 0.4273, places=4)
 
     def test_sensitivity_range(self):
-        def A_mid_32K(A_edge, A_mid_4K=0.538):
+        e5m = self.e5m
+
+        def A_mid_32K(A_edge, A_mid_4K=e5m.A_MID):
             r_min = A_mid_4K / A_edge
-            Nc = 4.0 / (1.0 / r_min - 1.0) ** (1 / 1.2)   # 每个 A_edge 定义重新拟合 Nc
-            return A_edge / (1 + (32 / Nc) ** 1.2)
-        vals = [A_mid_32K(e) for e in [0.758, 0.695, 0.632]]
-        self.assertAlmostEqual(vals[0], 0.127, places=3)   # 首位基准
-        self.assertAlmostEqual(vals[1], 0.153, places=3)   # 边缘均值基准
-        self.assertAlmostEqual(vals[2], 0.203, places=3)   # 末位基准
+            Nc = 4.0 / (1.0 / r_min - 1.0) ** (1 / e5m.HILL)
+            return A_edge / (1 + (32 / Nc) ** e5m.HILL)
+
+        vals = [A_mid_32K(e) for e in [e5m.A_START, 0.695, e5m.A_END]]
+        self.assertAlmostEqual(vals[0], 0.127, places=3)
+        self.assertAlmostEqual(vals[1], 0.153, places=3)
+        self.assertAlmostEqual(vals[2], 0.203, places=3)
 
 
 if __name__ == "__main__":
