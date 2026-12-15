@@ -4,3 +4,4 @@ __pycache__/
 build/
 dist/
 examples/charts/
+.github/workflows/ci.yml
