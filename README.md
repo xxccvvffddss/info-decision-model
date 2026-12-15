@@ -1,5 +1,7 @@
 # 信息—决策模型（info-decision-model）
 
+![CI](https://github.com/xxccvvffddss/info-decision-model/actions/workflows/ci.yml/badge.svg)
+
 一个把"信息量与决策准确性"纳入闭合方程的可计算模型，附六条定理（含修正史与前提条件）。
 
 ## 核心方程
@@ -52,8 +54,34 @@ print(out['A'], out['c_pct'], out['d_pct'])   # 0.516… 11.2 18.2
    scaling laws（Kaplan 2020 / Hoffmann 2022）——超载危害在本模型中是**有条件的**（Ω>0 且经 β 放大），
    scaling laws 与 T1/T6 不矛盾（训练期容量增长 vs 推理期固定容量超载，统一为 W=W(params, N)）。
 3. **参数状态**：W（4±1~7±2 组块）、λ=2.25、θ=0.3、δ/幂律指数 b∈[0.1,0.5] 有实证锚点；
-   e、σ、E0 等为待定参数，尚未经真实数据校准——本模型展示的是**机制**，不是精确预测。
+   **β0=0.3046、α4=0.1164 已用 Graf & Antoni (2023) 元分析校准**（见"校准状态"）；
+   e、σ、E0、α1–α3 等仍为待定参数——本模型展示的是**机制**，不是精确预测。
 4. **前提条件**：每条定理的成立前提见定理集"前提总表"（如 T2″ 要求 x 线性增长；T6 要求 Ω>0 且 F<1）。
+
+## 校准状态（P1-5，2026-12）
+
+已用 Graf & Antoni (2023, EJWOP) 元分析四个效应量完成首次校准（脚本：`examples/calibrate_graf_antoni.py`）：
+
+| 参数 | 目标效应量 | 校准值 | 说明 |
+|---|---|---|---|
+| β0（超载敏感度） | 绩效 z=−0.20 | **0.3046** | 结构性自由检验（非拟合）：超载子人群中 corr(Ω,A)=−0.2000 精确匹配 |
+| α4（波动-超载权重） | 倦怠 z=+0.48 | **0.1164** | 闭式解，达成 corr(Ω,F)=+0.478 |
+| 回避/满意度输出噪声 | z=+0.29 / −0.26 | σ_ε=1.313 / 1.478 | 线性输出模型的方差分解（R²=z²） |
+
+方法、结果与局限详见工作区《P1-5校准报告.md》。局限：回避/倦怠/满意度映射为线性代理；元分析为横断面相关；"感知超载"≠客观 Ω。
+
+## 目录结构
+
+```
+info-decision-model/
+├── info_decision_model/       # 模型包（model.py：闭合方程 + 三种遗忘模式 + x 增长模式）
+├── tests/test_model.py        # 12 项回归与定理断言（unittest，仅依赖 numpy）
+├── examples/
+│   ├── demo.py                # 基线 + GO/NO-GO 示例
+│   └── calibrate_graf_antoni.py  # P1-5 校准脚本（可复现）
+├── .github/workflows/ci.yml   # CI：Python 3.9–3.12 自动跑全部测试
+├── pyproject.toml / LICENSE / README.md
+```
 
 ## 许可
 
