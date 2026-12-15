@@ -1,6 +1,6 @@
 # 信息—决策模型（info-decision-model）
 
-![CI](https://github.com/xxccvvffddss/info-decision-model/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/xxccvvffddss/info-decision-model/actions/workflows/ci.yml/badge.svg)（⚠️ 待 workflow scope 授权并推送 ci.yml 后生效）
 
 一个把"信息量与决策准确性"纳入闭合方程的可计算模型，附八条定理（T1–T6 及 T2″/T2‴，含修正史与前提条件）。
 
@@ -82,7 +82,7 @@ info-decision-model/
 │   ├── calibrate_graf_antoni.py  # P1-5 校准脚本（可复现）
 │   ├── e5_llm_ucurve.py       # E5 机器同构律（自带 visualize.py 绘图）
 │   └── visualize.py           # 绘图工具（供 e5 示例使用）
-├── .github/workflows/ci.yml   # CI：Python 3.9–3.12 自动跑全部测试
+├── .github/workflows/ci.yml   # CI：Python 3.9–3.12 自动跑全部测试（⚠️ 文件已就绪，待 workflow scope 授权后推送）
 ├── pyproject.toml / LICENSE / README.md
 ```
 

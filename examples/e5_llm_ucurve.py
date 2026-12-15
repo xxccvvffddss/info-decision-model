@@ -56,7 +56,11 @@ def panel(d, title, rect, xs, series, xlabel, ylabel, marks=None):
     if marks:
         for mx, my, col, lab in marks:
             d.ellipse([X(mx) - 4, Y(my) - 4, X(mx) + 4, Y(my) + 4], fill=col)
-            text_l(d, X(mx) + 8, Y(my) - 14, lab, 11, fill=col, bold=True)
+            if mx > 0.72 * xmax:                       # 右缘标签向左放，避免出界/重叠
+                lx = X(mx) - 10 - 11 * len(lab)
+            else:
+                lx = X(mx) + 8
+            text_l(d, lx, Y(my) - 14, lab, 11, fill=col, bold=True)
     lx = x0 + 6
     for ys, color, label in series:
         d.line([(lx, y0 - 46), (lx + 16, y0 - 46)], fill=color, width=3)
@@ -79,14 +83,14 @@ def main():
     text_c(d, 500, 58, "锚点：首位 75.8% / 第10位 53.8% / 末位 63.2%；闭卷基线 56.1%（中间低于闭卷）", 15, fill=C_GRAY)
     panel(d, "准确率 A(p)（GPT-3.5-Turbo，20 文档）", (80, 90, 960, 330), u,
           [(A_p, C_ACCENT, "v3 结构预测 A(p)")], "相对位置 p/N →", "准确率 A",
-          marks=[(0.0, A_START, C_GREEN, "首位 75.8%"),
-                 (0.5, A_MID, C_RED, "中间 53.8%"),
-                 (1.0, A_END, C_ORANGE, "末位 63.2%")])
+          marks=[(0.0, A_START, C_GREEN, "首位75.8%"),
+                 (0.5, A_MID, C_RED, "中位53.8%"),
+                 (1.0, A_END, C_ORANGE, "末位63.2%")])
     N = np.linspace(1, 40, 300)
     r_min_N = 1 / (1 + (N / NC) ** HILL)
     A_mid_N = A_START * r_min_N
     panel(d, "预测：中间位置准确率随上下文长度衰减", (80, 400, 960, 640), N,
-          [(A_mid_N, C_ORANGE, "A_mid(N) = 0.758/(1+(N/8.44K)^1.2)")],
+          [(A_mid_N, C_ORANGE, "A_mid(N)=0.758/(1+(N/8.44K)^1.2)")],
           "上下文长度 N (K tokens)", "中间位置 A",
           marks=[(4.0, A_MID, C_GREEN, "4K≈53.8%"),
                  (32.0, A_mid_N[np.argmin(abs(N - 32))], C_RED, "32K≈%.0f%%" % (A_mid_N[np.argmin(abs(N - 32))] * 100))])
