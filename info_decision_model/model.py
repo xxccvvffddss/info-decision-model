@@ -70,7 +70,7 @@ DEFAULTS = dict(
     delta=0.05, e=0.90, sigma=0.30,
     D=0.40, T=10.0, L=100.0,
     Amax=0.95, E0=40.0,   # E0：所需准确相关信息量基础值（组块，待定）
-    beta0=0.3046, Tref=10.0,   # 超载敏感度：P1-5 校准自 Graf & Antoni (2023) 绩效 z=-0.20（原武断值 0.30 几乎不变）
+    beta0=0.3046, Tref=10.0,   # 超载敏感度：校准自 Graf&Antoni(2023) 绩效 z=-0.20（r=tanh z）；⚠️ 值依赖人群设计（a上限12→40 时 β0* 从0.77→0.17，见 P1-5校准报告 v2）
     decay_mode='exp',      # 'exp'=常数δ指数衰减；'power'=幂律 δ(t)=b/(t+t0)；'expsqrt'=exp(-c√t)
     delta_power=0.15,      # 幂律指数 b（FSRS 默认 0.1542；Ebbinghaus b≈0.13；区间[0.1,0.5]）
     delta_sqrt=0.5,        # exp(-c√t) 系数（Radvansky 2024 最佳形式之一；定理 T2'' 中支）
@@ -78,7 +78,7 @@ DEFAULTS = dict(
     x_mode='linear',       # 总体信息增长模式：'linear'=x0+b·t；'expo'=x0·e^(g·t)（Price 定律）
     x_growth=0.05,         # expo 模式的增长率 g（Price 定律：文献量指数增长）
     lam=2.25,
-    a1=0.30, a2=0.25, a3=0.20, a4=0.1164,   # 波动权重；a4 校准自 Graf & Antoni (2023) 倦怠 z=+0.48（原 0.25）
+    a1=0.30, a2=0.25, a3=0.20, a4=0.1167,   # 波动权重；a4 校准自 Graf&Antoni(2023) 倦怠 z=+0.48（r=tanh z=0.446，含协方差精确解）
     eps0=0.02, eps1=0.05,
 )
 

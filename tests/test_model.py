@@ -203,7 +203,7 @@ class TestCalibrationReproducibility(unittest.TestCase):
         lo, hi = 0.01, 5.0
         for _ in range(50):
             mid = 0.5 * (lo + hi)
-            if corr_beta(mid) > -0.20:
+            if corr_beta(mid) > np.tanh(-0.20):   # 正确目标 r=tanh(z)（v2 修正）
                 lo = mid
             else:
                 hi = mid
@@ -213,7 +213,8 @@ class TestCalibrationReproducibility(unittest.TestCase):
         noise_F = np.array([p0['a1'] * (1 - p['z']) + p0['a2'] * (1 - compute(p)['rho'])
                             + p0['a3'] * (min(p['a'], p['b']) / p['W']) * p['sigma'] for p in pop])
         sd_Om, sd_nf = Omega.std(), noise_F.std()
-        alpha4_star = (sd_nf / sd_Om) * 0.48 / np.sqrt(1 - 0.48 ** 2)
+        r_target = np.tanh(0.48)                  # 正确目标 r=tanh(z)（v2 修正）
+        alpha4_star = (sd_nf / sd_Om) * r_target / np.sqrt(1 - r_target ** 2)
         return beta0_star, alpha4_star
 
     def test_calibration_stable_across_seeds(self):

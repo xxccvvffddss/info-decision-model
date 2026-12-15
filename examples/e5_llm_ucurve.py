@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""E5 v2（修正版）：用 Liu et al. (2023) 原文 Table 6 锚点重现 U 曲线。
+修正（workbuddy 核查，已独立验证）：原文 GPT-3.5-Turbo 20 文档：
+  首位 75.8%、第10位（中间）53.8%、末位 63.2%（闭卷基线 56.1%）——U 形但不对称。
+机制：位置 p → 相关率 r(p)（注意力密度），A = A_edge · r(p)/r_edge。
+"""
+import os
+import sys
+import numpy as np
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+from visualize import new_canvas, text_c, text_l
+from visualize import C_INK, C_GRAY, C_ACCENT, C_ORANGE, C_RED, C_GREEN
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "charts")
+os.makedirs(OUT, exist_ok=True)
+
+A_START = 0.758   # Liu et al. 2023 Table 6: 首位
+A_MID = 0.538     # 第 10 位
+A_END = 0.632     # 末位
+A_CLOSED = 0.561  # 闭卷基线
+
+
+def r_profile(u, r_min, w_end):
+    """不对称 U：w(0)=1、w(0.5)=0、w(1)=w_end。"""
+    u = np.asarray(u, dtype=float)
+    w = np.where(u <= 0.5, (1 - 2 * u) ** 2, w_end * ((2 * u - 1) / 0.5) ** 2)
+    return r_min + (1 - r_min) * w
+
+
+def panel(d, title, rect, xs, series, xlabel, ylabel, marks=None):
+    x0, y0, x1, y1 = rect
+    d.rectangle([x0, y0, x1, y1], outline=(120, 120, 120), width=2)
+    text_l(d, x0, y0 - 24, title, 15, bold=True)
+    all_y = np.concatenate([s[0] for s in series])
+    ymin = min(0.0, float(all_y.min()))
+    ymax = float(all_y.max()) * 1.18
+    xmin, xmax = float(xs.min()), float(xs.max())
+    def X(x): return x0 + (x - xmin) / (xmax - xmin) * (x1 - x0)
+    def Y(y): return y1 - (y - ymin) / (ymax - ymin) * (y1 - y0)
+    for i in range(5):
+        yv = ymin + (ymax - ymin) * i / 4
+        yy = Y(yv); d.line([(x0, yy), (x1, yy)], fill=(228, 228, 228))
+        text_l(d, x0 + 3, yy - 9, "%.1f" % yv, 10, fill=C_GRAY)
+    for i in range(5):
+        xv = xmin + (xmax - xmin) * i / 4
+        text_c(d, X(xv), y1 + 3, "%.1f" % xv, 10, fill=C_GRAY)
+    text_c(d, (x0 + x1) / 2, y1 + 20, xlabel, 13, fill=C_INK)
+    text_l(d, x0, y0 - 42, ylabel, 12, fill=C_GRAY)
+    for ys, color, label in series:
+        d.line([(X(x), Y(y)) for x, y in zip(xs, ys)], fill=color, width=2)
+    if marks:
+        for mx, my, col, lab in marks:
+            d.ellipse([X(mx) - 4, Y(my) - 4, X(mx) + 4, Y(my) + 4], fill=col)
+            text_l(d, X(mx) + 8, Y(my) - 14, lab, 11, fill=col, bold=True)
+    lx = x0 + 6
+    for ys, color, label in series:
+        d.line([(lx, y0 - 46), (lx + 16, y0 - 46)], fill=color, width=3)
+        text_l(d, lx + 20, y0 - 53, label, 11, fill=C_INK)
+        lx += 20 + 9 * len(label) + 20
+
+
+def main():
+    r_min = A_MID / A_START
+    w_end = (A_END - A_MID) / (A_START - A_MID)
+    print("r_min=%.4f  w_end=%.4f" % (r_min, w_end))
+
+    u = np.linspace(0, 1, 300)
+    r_p = r_profile(u, r_min, w_end)
+    A_p = A_START * r_p
+    img, d = new_canvas(1000, 700)
+    text_c(d, 500, 24, "E5 v2：Liu et al. (2023) 原文锚点重现 U 曲线（不对称）", 24, bold=True)
+    text_c(d, 500, 58, "锚点：首位 75.8% / 第10位 53.8% / 末位 63.2%；闭卷基线 56.1%（中间低于闭卷）", 15, fill=C_GRAY)
+    panel(d, "准确率 A(p)（GPT-3.5-Turbo，20 文档）", (80, 90, 960, 330), u,
+          [(A_p, C_ACCENT, "v3 结构预测 A(p)")], "相对位置 p/N →", "准确率 A",
+          marks=[(0.0, A_START, C_GREEN, "首位 75.8%"),
+                 (0.5, A_MID, C_RED, "中间 53.8%"),
+                 (1.0, A_END, C_ORANGE, "末位 63.2%")])
+    N = np.linspace(1, 40, 300)
+    Nc = 8.44   # 由 r_min(4K)=0.7098 定标
+    r_min_N = 1 / (1 + (N / Nc) ** 1.2)
+    A_mid_N = A_START * r_min_N
+    panel(d, "预测：中间位置准确率随上下文长度衰减", (80, 400, 960, 640), N,
+          [(A_mid_N, C_ORANGE, "A_mid(N) = 0.758/(1+(N/8.44K)^1.2)")],
+          "上下文长度 N (K tokens)", "中间位置 A",
+          marks=[(4.0, A_MID, C_GREEN, "4K≈53.8%"),
+                 (32.0, A_mid_N[np.argmin(abs(N - 32))], C_RED, "32K≈%.0f%%" % (A_mid_N[np.argmin(abs(N - 32))] * 100))])
+    img.save(os.path.join(OUT, "e5_llm_ucurve.png"))
+    print("预测 A_mid(32K)=%.3f（与 Chroma 报道方向一致；具体数字未核实）" % A_mid_N[np.argmin(abs(N - 32))])
+
+
+if __name__ == "__main__":
+    main()
