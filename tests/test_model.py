@@ -236,10 +236,14 @@ class TestE5(unittest.TestCase):
         self.assertAlmostEqual(A_mid_32K, 0.127, places=3)
 
     def test_sensitivity_range(self):
-        vals = [A_edge / (1 + (32 / 8.44) ** 1.2) for A_edge in [0.758, 0.695, 0.632]]
-        self.assertLess(vals[0], 0.14)   # 首位基准（保守端）
-        self.assertLess(vals[-1], 0.21)  # 末位基准（乐观端）
-        self.assertGreater(vals[-1], 0.19)
+        def A_mid_32K(A_edge, A_mid_4K=0.538):
+            r_min = A_mid_4K / A_edge
+            Nc = 4.0 / (1.0 / r_min - 1.0) ** (1 / 1.2)   # 每个 A_edge 定义重新拟合 Nc
+            return A_edge / (1 + (32 / Nc) ** 1.2)
+        vals = [A_mid_32K(e) for e in [0.758, 0.695, 0.632]]
+        self.assertAlmostEqual(vals[0], 0.127, places=3)   # 首位基准
+        self.assertAlmostEqual(vals[1], 0.153, places=3)   # 边缘均值基准
+        self.assertAlmostEqual(vals[2], 0.203, places=3)   # 末位基准
 
 
 if __name__ == "__main__":
