@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/xxccvvffddss/info-decision-model/actions/workflows/ci.yml/badge.svg)
 
-一个把"信息量与决策准确性"纳入闭合方程的可计算模型，附六条定理（含修正史与前提条件）。
+一个把"信息量与决策准确性"纳入闭合方程的可计算模型，附八条定理（T1–T6 及 T2″/T2‴，含修正史与前提条件）。
 
 ## 核心方程
 
@@ -54,7 +54,7 @@ print(out['A'], out['c_pct'], out['d_pct'])   # 0.516… 11.2 18.2
    scaling laws（Kaplan 2020 / Hoffmann 2022）——超载危害在本模型中是**有条件的**（Ω>0 且经 β 放大），
    scaling laws 与 T1/T6 不矛盾（训练期容量增长 vs 推理期固定容量超载，统一为 W=W(params, N)）。
 3. **参数状态**：W（4±1~7±2 组块）、λ=2.25、θ=0.3、δ/幂律指数 b∈[0.1,0.5] 有实证锚点；
-   **β0=0.3046、α4=0.1164 已用 Graf & Antoni (2023) 元分析校准**（见"校准状态"）；
+   **β0=0.3046、α4=0.1167 已用 Graf & Antoni (2023) 元分析校准**（见"校准状态"；⚠️ β0 值依赖人群设计）；
    e、σ、E0、α1–α3 等仍为待定参数——本模型展示的是**机制**，不是精确预测。
 4. **前提条件**：每条定理的成立前提见定理集"前提总表"（如 T2″ 要求 x 线性增长；T6 要求 Ω>0 且 F<1）。
 
@@ -76,9 +76,12 @@ print(out['A'], out['c_pct'], out['d_pct'])   # 0.516… 11.2 18.2
 info-decision-model/
 ├── info_decision_model/       # 模型包（model.py：闭合方程 + 三种遗忘模式 + x 增长模式）
 ├── tests/test_model.py        # 17 项回归与定理断言（unittest，仅依赖 numpy）
+├── docs/                      # 定理集与校准报告（含前提总表与局限）
 ├── examples/
 │   ├── demo.py                # 基线 + GO/NO-GO 示例
 │   └── calibrate_graf_antoni.py  # P1-5 校准脚本（可复现）
+│   ├── e5_llm_ucurve.py       # E5 机器同构律（自带 visualize.py 绘图）
+│   └── visualize.py           # 绘图工具（供 e5 示例使用）
 ├── .github/workflows/ci.yml   # CI：Python 3.9–3.12 自动跑全部测试
 ├── pyproject.toml / LICENSE / README.md
 ```

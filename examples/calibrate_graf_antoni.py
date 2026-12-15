@@ -9,9 +9,10 @@ P1-5 校准 v2（修正版）：用 Graf & Antoni (2023) 元分析标定模型�
   3) α4 用含协方差的数值求解（noise_F 与 Ω 不完全独立），不再用近似闭式。
 """
 import sys
+import os
 import numpy as np
-sys.path.insert(0, r'C:\Users\yangl\Documents\deepseek-harness\default-workspace\info_decision_review')
-from model_v3 import DEFAULTS, compute
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from info_decision_model import DEFAULTS, compute
 
 R_PERF = np.tanh(-0.20)    # -0.1974
 R_BURN = np.tanh(0.48)     # 0.4462
