@@ -226,5 +226,21 @@ class TestCalibrationReproducibility(unittest.TestCase):
             self.assertLess(a4, 0.20)
 
 
+class TestE5(unittest.TestCase):
+    """E5 机器同构律（v2 锚点：Liu et al. 2023 原文 Table 6）。"""
+
+    def test_litm_anchors(self):
+        r_min = 0.538 / 0.758
+        self.assertAlmostEqual(r_min, 0.7098, places=4)
+        A_mid_32K = 0.758 / (1 + (32 / 8.44) ** 1.2)
+        self.assertAlmostEqual(A_mid_32K, 0.127, places=3)
+
+    def test_sensitivity_range(self):
+        vals = [A_edge / (1 + (32 / 8.44) ** 1.2) for A_edge in [0.758, 0.695, 0.632]]
+        self.assertLess(vals[0], 0.14)   # 首位基准（保守端）
+        self.assertLess(vals[-1], 0.21)  # 末位基准（乐观端）
+        self.assertGreater(vals[-1], 0.19)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
