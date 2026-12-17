@@ -126,10 +126,12 @@ class TestT2family(unittest.TestCase):
             self.assertLess(ks[-1], 0.01)
 
     def test_power_law_bounded_lag(self):
-        for b_pw, expect in [(0.15, 1.17), (0.5, 0.90), (1.2, 0.61)]:
+        # rho_inf = min(1, q/((b+1) r b_gen))：b=0.15 时未截断值 1.17 → 截断为 1.0（第三轮修）
+        for b_pw, expect in [(0.15, 1.0), (0.5, 0.90), (1.2, 0.61)]:
             p = dict(DEFAULTS, decay_mode='power', delta_power=b_pw)
             an = analytic(p)
             self.assertGreater(an['rho_inf'], 0.0)
+            self.assertLessEqual(an['rho_inf'], 1.0)
             self.assertAlmostEqual(an['rho_inf'], expect, delta=0.05)
 
 

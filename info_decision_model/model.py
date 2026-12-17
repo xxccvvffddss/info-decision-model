@@ -161,6 +161,19 @@ def compute(p):
         raise ValueError("E0 必须 > 0")
     if p['delta'] < 0:
         raise ValueError("delta 必须 ≥ 0")
+    # 第四轮补齐（v1.9 结论对抗审查 F9）：其余定义域
+    if p['y0'] < 0 or p['x0'] <= 0:
+        raise ValueError("y0 必须 ≥ 0，x0 必须 > 0")
+    if not (0 <= p['e'] <= 1):
+        raise ValueError("e（转换效率）必须在 [0,1]")
+    if not (0 < p['r'] <= 1):
+        raise ValueError("r（相关率）必须在 (0,1]")
+    if not (0 <= p['D'] <= 1) or not (0 <= p['sigma'] <= 1):
+        raise ValueError("D、σ 必须在 [0,1]")
+    if p['Amax'] <= 0 or p['Tref'] <= 0 or p['beta0'] <= 0:
+        raise ValueError("Amax、Tref、β0 必须 > 0")
+    if p.get('delta_power', 0.15) <= 0 or p.get('x_growth', 0.05) <= 0:
+        raise ValueError("delta_power、x_growth 必须 > 0")
     q = p['e'] * min(p['a'] * p['r'], p['W'])
     T = p['T']
     if p.get('decay_mode', 'exp') == 'power':
