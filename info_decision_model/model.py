@@ -118,7 +118,10 @@ def y_at(p, t):
         I_of_t = np.interp(t_arr, fine, I)
         y = np.exp(-c * (np.sqrt(t_arr + t0) - np.sqrt(t0))) * (p['y0'] + q * I_of_t)
     else:
-        y = p['y0'] * np.exp(-p['delta'] * t_arr) + (q / p['delta']) * (1 - np.exp(-p['delta'] * t_arr))
+        if p['delta'] == 0:
+            y = p['y0'] + q * t_arr          # δ=0 退化分支（第三轮补：y_at 与 compute 一致）
+        else:
+            y = p['y0'] * np.exp(-p['delta'] * t_arr) + (q / p['delta']) * (1 - np.exp(-p['delta'] * t_arr))
     return float(y[0]) if scalar else y
 
 
@@ -141,6 +144,23 @@ def compute(p):
         raise ValueError("W（容量）必须 > 0")
     if p.get('t0', 1.0) <= 0:
         raise ValueError("t0（时间偏移）必须 > 0")
+    # 定义域守卫（第三轮补）：T>0、a,b≥0、r>0、z∈[0,1]、e≥0、D≥0、σ≥0、E0>0、δ≥0
+    if p['T'] <= 0:
+        raise ValueError("T（时间窗）必须 > 0")
+    if p['a'] < 0 or p['b'] < 0:
+        raise ValueError("a、b 必须 ≥ 0")
+    if p['r'] <= 0:
+        raise ValueError("r（相关率）必须 > 0")
+    if not (0 <= p['z'] <= 1):
+        raise ValueError("z（准确率）必须在 [0,1]")
+    if p['e'] < 0:
+        raise ValueError("e（转换效率）必须 ≥ 0")
+    if p['D'] < 0 or p['sigma'] < 0:
+        raise ValueError("D、σ 必须 ≥ 0")
+    if p['E0'] <= 0:
+        raise ValueError("E0 必须 > 0")
+    if p['delta'] < 0:
+        raise ValueError("delta 必须 ≥ 0")
     q = p['e'] * min(p['a'] * p['r'], p['W'])
     T = p['T']
     if p.get('decay_mode', 'exp') == 'power':
@@ -196,15 +216,26 @@ def analytic(p):
         y_inf = float('inf')
     elif p.get('decay_mode', 'exp') == 'power':
         b_pw = p.get('delta_power', 0.15)
-        rho_inf = q / ((b_pw + 1) * p['r'] * p['b']) if p['b'] > 0 else 1.0
-        k_note = ("幂律衰减(b=%.2f)：相关覆盖度 ρ 趋于 ρ∞=%.3f（定理 T2'' 第三支：有界相对落后）" % (b_pw, rho_inf))
+        if p['b'] == 0:
+            rho_inf = 1.0
+        else:
+            rho_inf = min(1.0, q / ((b_pw + 1) * p['r'] * p['b']))
+        k_note = ("幂律衰减(b=%.2f)：相关覆盖度 ρ 趋于 ρ∞=min(1, q/((b+1)·r·b_gen))%.3f（定理 T2'' 第三支：有界相对落后）" % (b_pw, rho_inf))
         y_inf = float('inf')
     elif p.get('decay_mode', 'exp') == 'expsqrt':
         rho_inf = 0.0
         k_note = "exp(-c√t) 衰减：ρ 慢趋零 ρ~2q/(c·r·b_gen·√t)（定理 T2'' 第二支，含因子 2）"
         y_inf = float('inf')
+    elif p['delta'] == 0:
+        # δ=0 退化：y=y0+q·t；b>0 时 ρ→q/(r·b)（截断到 1），b=0 时 ρ→1
+        rho_inf = 1.0 if p['b'] == 0 else min(1.0, q / (p['r'] * p['b']))
+        k_note = "δ=0（无遗忘）：y=y0+q·t 线性增长，ρ 趋于 min(1, q/(r·b_gen))"
+        y_inf = float('inf')
     else:
-        rho_inf = 0.0
+        if p['b'] > 0:
+            rho_inf = 0.0
+        else:
+            rho_inf = min(1.0, (q / p['delta']) / (p['r'] * p['x0']))
         k_note = "指数衰减（δ>0 常数）：y 饱和于 q/δ，b>0 时 ρ(t)→0（定理 T2）"
         y_inf = q / p['delta']                      # 知识饱和上限（dy/dt=q-δy）
     Estar = p['E0'] * (1 + p['D'])
@@ -212,6 +243,6 @@ def analytic(p):
     ts = np.linspace(0, p['T'], 4000)
     Es = np.array([E_at(p, t) for t in ts])
     hit = Es >= Estar
-    t_star = float(ts[np.argmax(hit)]) if hit.any() and np.argmax(hit) > 0 else None
+    t_star = float(ts[np.argmax(hit)]) if hit.any() else None
     return dict(a_crit=a_crit, y_inf=y_inf, Estar=Estar, E_cap=E_cap, t_star=t_star,
                 rho_inf=rho_inf, k_note=k_note)

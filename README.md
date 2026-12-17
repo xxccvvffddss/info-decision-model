@@ -1,4 +1,4 @@
-# 信息—决策模型（info-decision-model）
+﻿# 信息—决策模型（info-decision-model）
 
 ![CI](https://github.com/xxccvvffddss/info-decision-model/actions/workflows/ci.yml/badge.svg)（⚠️ 待 workflow scope 授权并推送 ci.yml 后生效）
 
@@ -29,7 +29,7 @@ print(out['A'], out['c_pct'], out['d_pct'])   # 0.516… 11.2 18.2
 
 > 运行测试：`python -m unittest discover -s tests -v`（仅需 numpy）
 
-## 定理一览（详见工作区《定理集_T1_T6.md》）
+## 定理一览（详见包内 docs/定理集_T1_T6.md）
 
 | 定理 | 内容 | 级别 |
 |---|---|---|
@@ -89,3 +89,4 @@ info-decision-model/
 ## 许可
 
 MIT。欢迎外部红队：请以 Issue/PR 形式提交反例、计算复核或新定理。
+
